@@ -26,7 +26,7 @@ npx skills add indrazm/personal-skills --skill code-review
 
 #### `zstack-mode` *(manual invocation only)*
 
-Runs an interactive, gated task loop: asks what task to execute and whether backward compatibility is needed (default: `no`), applies preferred architecture conventions from `references/code-structure.md`, enforces `code-review` and `changes-verification` via `scripts/zstack_gate.sh` (with optional Antigravity, Codex, Claude Code, OpenCode, Pi, and Git hook templates in `references/hooks-setup.md`), and prompts to open a PR via `create-pr` when approved. Marked `disable-model-invocation: true` so agents do not auto-invoke it.
+Runs an interactive, gated task loop: asks what task to execute (assumes no backward compatibility unless specified, never asks), applies preferred architecture conventions from `references/code-structure.md`, enforces `code-review` and `changes-verification` via `scripts/zstack_gate.sh` (with optional Antigravity, Codex, Claude Code, OpenCode, Pi, and Git hook templates in `references/hooks-setup.md`), makes atomic commits, and automatically opens a PR via `create-pr` when the repo has a remote (no question; no remote means local commits only). Marked `disable-model-invocation: true` so agents do not auto-invoke it.
 
 **Use when:**
 
