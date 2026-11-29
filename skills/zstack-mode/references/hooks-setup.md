@@ -2,7 +2,7 @@
 
 `scripts/zstack_gate.sh` works out of the box across every coding agent via direct CLI checks (`start`, `record-review`, `check`, `complete`). To enforce gates deterministically at the agent or git runtime layer, wire the same script into your agent's hook or plugin configuration below.
 
-All hook adapters store state inside `<git-dir>/zstack-state.json` (never cluttering `git status` or `.gitignore`) and stay inactive during `awaiting_task` and `awaiting_pr_approval` phases so interactive prompts ("What task?" / "Create PR?") never trigger an infinite loop.
+All hook adapters store state inside `<git-dir>/zstack-state.json` (never cluttering `git status` or `.gitignore`) and stay inactive during `awaiting_task` and `awaiting_pr_approval` phases so interactive prompts ("What task?") never trigger an infinite loop.
 
 Replace `<skill-dir>` with the installed path to `zstack-mode` (for example `.agents/skills/zstack-mode`, `~/.claude/skills/zstack-mode`, or `~/.codex/skills/zstack-mode`).
 

@@ -1,12 +1,12 @@
 ---
 name: zstack-mode
-description: Runs an interactive task execution loop that asks for a task and backward-compatibility preference (default no), applies preferred code structure, enforces code-review and changes-verification via a deterministic gate script after every completed task, and prompts to open a pull request via create-pr on approval. Manual invocation only — do not auto-invoke unless explicitly requested by the user.
+description: Runs an interactive task execution loop that asks for a task, assumes no backward compatibility unless the user specifies it, applies preferred code structure, enforces code-review and changes-verification via a deterministic gate script after every completed task, makes atomic commits, and opens a pull request via create-pr automatically when the repo has a remote. Manual invocation only — do not auto-invoke unless explicitly requested by the user.
 disable-model-invocation: true
 ---
 
 # ZStack Mode
 
-Operate in a disciplined, gated task loop where every completed task automatically passes independent code review and deterministic change verification before offering to open a pull request.
+Operate in a disciplined, gated task loop where every completed task automatically passes independent code review and deterministic change verification before committing and shipping.
 
 - **Invocation:** Manual-only (`disable-model-invocation: true`). Run only when explicitly invoked by the user.
 - **Gate script:** Resolve `<skill-dir>` to the directory containing this `SKILL.md` and use `<skill-dir>/scripts/zstack_gate.sh` to enforce every phase deterministically.
@@ -16,12 +16,10 @@ Operate in a disciplined, gated task loop where every completed task automatical
 
 Follow these steps strictly in order for every task:
 
-### Step 1: Ask for the Task & Compatibility Requirement
+### Step 1: Get the Task
 
-- If the user has not yet specified a task, ask clearly what task they want to work on (and clarify any ambiguous scope or acceptance criteria before editing code).
-- Ask whether **backward compatibility** is required (**default: No**).
-  - Unless the user explicitly says **Yes**, do NOT add backward-compatibility shims, legacy fallbacks, deprecated aliases, or dual-path bridges—replace or delete old code cleanly.
-- If the user already supplied a task when invoking `zstack-mode`, confirm scope and backward-compatibility preference (defaulting to **No** if not requested) before editing.
+- If the user has not yet specified a task, ask what they want to work on (and clarify any ambiguous scope or acceptance criteria before editing code).
+- **Backward compatibility: never ask.** Default is **No**: do NOT add backward-compatibility shims, legacy fallbacks, deprecated aliases, or dual-path bridges; replace or delete old code cleanly. Only keep compatibility when the user explicitly requests it.
 - Initialize the task gate before editing:
   ```bash
   bash <skill-dir>/scripts/zstack_gate.sh start --task "<short task summary>"
@@ -50,28 +48,28 @@ After completing the task—and BEFORE reporting the task done or offering to cr
    - `check` verifies that both `code-review` and `.changes-verification-receipt.json` passed for the exact current `HEAD` commit SHA.
    - If `check` exits non-zero (for example, post-review edits changed `HEAD`), re-run the stale gate(s) until `check` exits `0`.
 
-### Step 4: Ask to Create a Pull Request
+### Step 4: Commit and Ship (No Questions)
 
-Present a concise summary of:
-- What was implemented
-- `code-review` outcome
-- `changes-verification` receipt evidence (`HEAD` SHA and verified commands)
+Never ask whether to commit, open a pull request, or "just commit". Decide deterministically:
 
-Then explicitly ask the user: **"Would you like me to create a pull request for this task?"**
-
-- **If the user says yes:** Invoke the `create-pr` skill, then run `bash <skill-dir>/scripts/zstack_gate.sh complete`.
-- **If the user says no:** Do not push or open a PR; run `bash <skill-dir>/scripts/zstack_gate.sh complete` and ask whether the user wants to start the next task in `zstack-mode` or exit.
+1. **Atomic commits always:** Split the work into small, single-purpose commits (one logical change each, each building and passing on its own). Re-run the gates if commits change `HEAD` after review.
+2. **Remote check:** `git remote` (empty output means no remote).
+   - **Remote exists:** Invoke the `create-pr` skill and open a pull request without asking, then run `bash <skill-dir>/scripts/zstack_gate.sh complete`.
+   - **No remote:** Keep the atomic commits locally, do not push, do not ask, run `bash <skill-dir>/scripts/zstack_gate.sh complete`.
+3. Report a concise summary: what was implemented, `code-review` outcome, `changes-verification` evidence (`HEAD` SHA and verified commands), and the PR link if one was opened.
 
 ### Step 5: Next Task
 
-Once the PR is opened (or skipped), ask what the next task is. Every subsequent task repeats Steps 1 through 4 with full `code-review`, `changes-verification`, and `zstack_gate.sh check` gates.
+Ask what the next task is. Every subsequent task repeats Steps 1 through 4 with full `code-review`, `changes-verification`, and `zstack_gate.sh check` gates.
 
 ## Red Flags
 
 - Adding backward-compatibility shims, deprecated aliases, or legacy fallbacks when the user did not explicitly request backward compatibility
 - Skipping `code-review`, `changes-verification`, or `zstack_gate.sh check` after finishing a task, even for "small" changes
 - Running `code-review` inline in the main context instead of delegating to a subagent
-- Opening a PR without asking the user first
+- Asking the user about backward compatibility, or whether to commit / open a PR
+- One big commit instead of atomic commits
+- Pushing or opening a PR when the repo has no remote
 - Committing `.changes-verification-receipt.json`
 - Bundling multiple unrelated tasks into one unverified pass instead of gating each task individually
 
