@@ -1,20 +1,27 @@
 #!/usr/bin/env bash
-# Copy standard oxlint plugin (14 custom rules + tests), .oxlintrc.json, and .oxfmtrc.json
-# into a target repository.
+# Copy standard oxlint plugin (16 custom rules + tests), .oxlintrc.json (or an architecture preset),
+# and .oxfmtrc.json into a target repository.
 set -euo pipefail
 
 TARGET="."
 FORCE=0
+PRESET="default"
 
 usage() {
   cat <<'EOF'
 Usage:
-  apply-oxlint.sh [--repo <path>] [--force]
+  apply-oxlint.sh [--repo <path>] [--preset <name>] [--force]
+
+Presets:
+  default           Base strict config (assets/.oxlintrc.json)
+  product-monorepo  Package rings + backend/frontend module layers + vendor boundaries
+  library-monorepo  Kernel/adapter/shell rings + src/internal privacy + library entrypoints
+  single-app        Single-app layered config (routes/components/hooks/domain + vendor boundaries)
 
 Copies:
-  assets/oxlint/        -> <repo>/tooling/oxlint/
-  assets/.oxlintrc.json -> <repo>/.oxlintrc.json
-  assets/.oxfmtrc.json  -> <repo>/.oxfmtrc.json
+  assets/oxlint/           -> <repo>/tooling/oxlint/
+  selected .oxlintrc.json  -> <repo>/.oxlintrc.json
+  assets/.oxfmtrc.json     -> <repo>/.oxfmtrc.json
 EOF
 }
 
@@ -23,6 +30,11 @@ while (( $# > 0 )); do
     --repo)
       [[ $# -ge 2 ]] || { echo "Error: --repo requires a path." >&2; exit 1; }
       TARGET="$2"
+      shift 2
+      ;;
+    --preset)
+      [[ $# -ge 2 ]] || { echo "Error: --preset requires a preset name." >&2; exit 1; }
+      PRESET="$2"
       shift 2
       ;;
     --force)
@@ -45,6 +57,19 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ASSETS_DIR="$(cd "$SCRIPT_DIR/../assets" && pwd)"
 TARGET_ROOT="$(cd "$TARGET" && pwd)"
 
+case "$PRESET" in
+  default)
+    OXLINTRC_SRC="$ASSETS_DIR/.oxlintrc.json"
+    ;;
+  product-monorepo|library-monorepo|single-app)
+    OXLINTRC_SRC="$ASSETS_DIR/presets/$PRESET.oxlintrc.json"
+    ;;
+  *)
+    echo "Error: unknown preset '$PRESET'. Expected: default, product-monorepo, library-monorepo, or single-app." >&2
+    exit 1
+    ;;
+esac
+
 copy_file() {
   local src="$1" dst="$2"
   if [[ -e "$dst" && "$FORCE" -ne 1 ]]; then
@@ -64,5 +89,5 @@ else
   echo "Copied $TARGET_ROOT/tooling/oxlint"
 fi
 
-copy_file "$ASSETS_DIR/.oxlintrc.json" "$TARGET_ROOT/.oxlintrc.json"
+copy_file "$OXLINTRC_SRC" "$TARGET_ROOT/.oxlintrc.json"
 copy_file "$ASSETS_DIR/.oxfmtrc.json" "$TARGET_ROOT/.oxfmtrc.json"

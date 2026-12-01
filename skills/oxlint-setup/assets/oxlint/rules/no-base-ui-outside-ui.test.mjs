@@ -14,6 +14,23 @@ describe(`zstack/${rule}`, () => {
     ).toHaveLength(1);
   });
 
+  it("refuses re-exports and dynamic imports of Base UI outside the UI layer", () => {
+    expect(
+      lint(
+        rule,
+        'export { Slider } from "@base-ui/react/slider";\n',
+        "apps/web/src/modules/threads/components/effort.tsx",
+      ),
+    ).toHaveLength(1);
+    expect(
+      lint(
+        rule,
+        'export const load = () => import("@base-ui/react/slider");\n',
+        "apps/web/src/modules/threads/components/effort.tsx",
+      ),
+    ).toHaveLength(1);
+  });
+
   it("allows a Base UI import inside packages/ui or src/components", () => {
     expect(
       lint(rule, 'import { Slider } from "@base-ui/react/slider";\n', "packages/ui/src/slider.tsx"),

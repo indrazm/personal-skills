@@ -1,4 +1,4 @@
-const filePath = (context) => String(context.filename ?? "").replaceAll("\\", "/");
+import { normalizePath, onImportSource } from "../shared/imports.mjs";
 
 const layerThatReadsHooks = (file) => file.includes("/routes/") || file.includes("/components/");
 
@@ -12,19 +12,15 @@ const noAtomImport = {
     schema: [],
   },
   create(context) {
-    return {
-      ImportDeclaration(node) {
-        const source = node.source?.value;
+    const file = normalizePath(context.filename);
 
-        if (typeof source !== "string") return;
+    if (!layerThatReadsHooks(file)) return {};
 
-        if (!layerThatReadsHooks(filePath(context))) return;
+    return onImportSource((node, source) => {
+      if (!source.includes("/atoms/") && !source.endsWith("/atoms")) return;
 
-        if (!source.includes("/atoms/") && !source.endsWith("/atoms")) return;
-
-        context.report({ node, messageId: "noAtomImport" });
-      },
-    };
+      context.report({ node, messageId: "noAtomImport" });
+    });
   },
 };
 

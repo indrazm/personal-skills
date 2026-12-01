@@ -1,0 +1,117 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "coverage"
+  ],
+  "jsPlugins": ["./tooling/oxlint/plugin.mjs"],
+  "rules": {
+    "zstack/layer-boundaries": [
+      "error",
+      {
+        "packages": {
+          "@repo/*": "packages/*/src"
+        },
+        "graphs": [
+          {
+            "name": "package-rings",
+            "layers": [
+              {
+                "name": "kernel",
+                "files": ["packages/{core,logger,channel}/**"],
+                "allow": ["kernel"]
+              },
+              {
+                "name": "adapters",
+                "files": ["packages/{provider,memory,vector,observability,graph,embedding,tool}-*/**"],
+                "allow": ["adapters", "kernel"]
+              },
+              {
+                "name": "shells",
+                "files": ["packages/{server,client,react,cli,mcp,durable,extensions,channel-agent}/**"],
+                "allow": ["shells", "adapters", "kernel"]
+              }
+            ]
+          }
+        ],
+        "encapsulation": [
+          {
+            "scope": "packages/*",
+            "private": ["src/internal/**"]
+          },
+          {
+            "scope": "packages/{provider,memory,vector,observability,graph,embedding,tool}-*",
+            "private": ["**"],
+            "allowFrom": ["packages/{server,client,react,cli,mcp,durable,extensions}/**"]
+          }
+        ]
+      }
+    ],
+    "zstack/no-comments": "error",
+    "zstack/no-conditional-spread": "error",
+    "zstack/no-atom-import": "off",
+    "zstack/no-barrel-file": [
+      "error",
+      {
+        "allowPaths": ["packages/*/src/index.ts"]
+      }
+    ],
+    "zstack/no-base-ui-outside-ui": "off",
+    "zstack/no-native-primitives": "off",
+    "zstack/padded-if": "error",
+    "eqeqeq": ["error", "smart"],
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "no-inline-comments": "error",
+    "no-lonely-if": "error",
+    "no-nested-ternary": "error",
+    "no-useless-return": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "unicorn/prefer-includes": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    "unicorn/prefer-structured-clone": "error",
+    "unicorn/throw-new-error": "error",
+    "zstack/no-reduce-accumulator-copy": "error",
+    "zstack/no-reflect-apply": "error",
+    "zstack/no-reflect-get": "error",
+    "zstack/no-array-filter-map": "error",
+    "zstack/no-chained-type-assertions": "error",
+    "zstack/no-unknown-type-aliases": "error",
+    "zstack/no-module-mocking": "error",
+    "oxc/no-accumulating-spread": "error",
+    "no-await-in-loop": "off",
+    "no-shadow": "off",
+    "no-underscore-dangle": "off",
+    "no-unmodified-loop-condition": "off",
+    "import/no-unassigned-import": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-fill-with-reference-type": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/prefer-array-find": "off",
+    "unicorn/prefer-set-has": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/test/**", "**/testing/**", "cookbook/**"],
+      "rules": {
+        "zstack/no-chained-type-assertions": "off",
+        "zstack/layer-boundaries": "off",
+        "zstack/vendor-boundaries": "off"
+      }
+    }
+  ]
+}

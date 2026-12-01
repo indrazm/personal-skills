@@ -1,0 +1,230 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "**/routeTree.gen.ts",
+    "packages/db/drizzle"
+  ],
+  "jsPlugins": ["./tooling/oxlint/plugin.mjs"],
+  "rules": {
+    "zstack/layer-boundaries": [
+      "error",
+      {
+        "aliases": {
+          "@/": "<root>/src/"
+        },
+        "packages": {
+          "@repo/*": "packages/*/src"
+        },
+        "graphs": [
+          {
+            "name": "package-rings",
+            "layers": [
+              {
+                "name": "contracts",
+                "files": ["packages/{protocol,shared,contracts}/**"],
+                "allow": ["contracts"]
+              },
+              {
+                "name": "db",
+                "files": ["packages/db/**"],
+                "allow": ["db", "contracts"]
+              },
+              {
+                "name": "ui",
+                "files": ["packages/ui/**"],
+                "allow": ["ui", "contracts"]
+              },
+              {
+                "name": "capabilities",
+                "files": ["packages/**"],
+                "allow": ["capabilities", "contracts"]
+              },
+              {
+                "name": "client-apps",
+                "files": ["apps/{web,platform,cli}/**"],
+                "allow": ["client-apps", "ui", "contracts", "capabilities"]
+              },
+              {
+                "name": "server-apps",
+                "files": ["apps/{api,control-plane,runtime,worker,monitor}/**"],
+                "allow": ["server-apps", "db", "capabilities", "contracts"]
+              }
+            ]
+          },
+          {
+            "name": "module-layers",
+            "layers": [
+              {
+                "name": "domain",
+                "files": ["**/modules/*/domain/**", "**/modules/*/{types,schema}.ts"],
+                "allow": ["domain"],
+                "forbid": ["packages/db/**"],
+                "forbidExternal": [
+                  "drizzle-orm",
+                  "drizzle-orm/**",
+                  "hono",
+                  "hono/**",
+                  "react",
+                  "react/**",
+                  "jotai",
+                  "jotai/**"
+                ]
+              },
+              {
+                "name": "repository",
+                "files": ["**/modules/*/repository.ts", "**/modules/*/repository/**"],
+                "allow": ["repository", "domain"]
+              },
+              {
+                "name": "service",
+                "files": ["**/modules/*/service.ts", "**/modules/*/service/**"],
+                "allow": ["service", "repository", "domain"]
+              },
+              {
+                "name": "router",
+                "files": ["**/modules/*/router.ts", "**/modules/*/router/**"],
+                "allow": ["router", "service", "domain"],
+                "forbid": ["packages/db/**"]
+              },
+              {
+                "name": "atoms",
+                "files": ["**/modules/*/atoms/**"],
+                "allow": ["atoms", "domain"]
+              },
+              {
+                "name": "hooks",
+                "files": ["**/modules/*/hooks/**"],
+                "allow": ["hooks", "atoms", "domain"]
+              },
+              {
+                "name": "components",
+                "files": ["**/modules/*/components/**"],
+                "allow": ["components", "hooks", "domain"]
+              },
+              {
+                "name": "routes",
+                "files": ["**/routes/**"],
+                "allow": ["routes", "components", "hooks", "domain"]
+              }
+            ]
+          }
+        ],
+        "encapsulation": [
+          {
+            "scope": "apps/*",
+            "private": ["**"]
+          },
+          {
+            "scope": "packages/*",
+            "private": ["src/internal/**"]
+          },
+          {
+            "scope": "**/modules/*",
+            "private": ["repository.ts", "repository/**", "atoms/**"]
+          },
+          {
+            "scope": "**/modules/*",
+            "private": ["router.ts", "router/**"],
+            "allowFrom": ["apps/*/src/{index,app,server,router}.ts"]
+          }
+        ]
+      }
+    ],
+    "zstack/vendor-boundaries": [
+      "error",
+      {
+        "rules": [
+          {
+            "packages": ["@base-ui/react", "@base-ui/react/**"],
+            "allowIn": ["packages/ui/**", "src/components/ui/**", "apps/*/src/components/ui/**"],
+            "message": "Import Base UI through the shared UI primitives layer."
+          },
+          {
+            "packages": ["drizzle-orm", "drizzle-orm/**"],
+            "allowIn": ["packages/db/**", "**/repository.ts", "**/repository/**"],
+            "message": "Keep Drizzle queries inside packages/db or a module repository."
+          },
+          {
+            "packages": ["hono", "hono/**"],
+            "allowIn": [
+              "**/router.ts",
+              "**/router/**",
+              "**/middleware/**",
+              "packages/server-kit/**",
+              "apps/*/src/{index,app,server}.ts"
+            ],
+            "message": "Keep HTTP framework imports inside routers, middleware, or app entrypoints."
+          }
+        ]
+      }
+    ],
+    "zstack/no-comments": "error",
+    "zstack/no-conditional-spread": "error",
+    "zstack/no-atom-import": "error",
+    "zstack/no-barrel-file": "error",
+    "zstack/no-base-ui-outside-ui": "error",
+    "zstack/no-native-primitives": "error",
+    "zstack/padded-if": "error",
+    "eqeqeq": ["error", "smart"],
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "no-inline-comments": "error",
+    "no-lonely-if": "error",
+    "no-nested-ternary": "error",
+    "no-useless-return": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "unicorn/prefer-includes": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    "unicorn/prefer-structured-clone": "error",
+    "unicorn/throw-new-error": "error",
+    "zstack/no-reduce-accumulator-copy": "error",
+    "zstack/no-reflect-apply": "error",
+    "zstack/no-reflect-get": "error",
+    "zstack/no-array-filter-map": "error",
+    "zstack/no-chained-type-assertions": "error",
+    "zstack/no-unknown-type-aliases": "error",
+    "zstack/no-module-mocking": "error",
+    "oxc/no-accumulating-spread": "error",
+    "no-await-in-loop": "off",
+    "no-shadow": "off",
+    "no-underscore-dangle": "off",
+    "no-unmodified-loop-condition": "off",
+    "import/no-unassigned-import": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-fill-with-reference-type": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/prefer-array-find": "off",
+    "unicorn/prefer-set-has": "off"
+  },
+  "overrides": [
+    {
+      "files": ["packages/ui/src/**", "src/components/ui/**", "apps/*/src/components/ui/**"],
+      "rules": {
+        "zstack/no-native-primitives": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "e2e/**", "**/testing/**"],
+      "rules": {
+        "zstack/no-chained-type-assertions": "off",
+        "zstack/layer-boundaries": "off",
+        "zstack/vendor-boundaries": "off"
+      }
+    }
+  ]
+}

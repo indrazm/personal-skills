@@ -12,6 +12,23 @@ describe(`zstack/${rule}`, () => {
     );
   });
 
+  it("refuses re-exports and dynamic imports of atoms from routes or components", () => {
+    expect(
+      lint(
+        rule,
+        'export { threadsAtom } from "../atoms/threads-atom";\n',
+        "apps/platform/src/modules/threads/components/row.tsx",
+      ),
+    ).toHaveLength(1);
+    expect(
+      lint(
+        rule,
+        'export const load = () => import("../atoms/threads-atom");\n',
+        "apps/platform/src/routes/threads.tsx",
+      ),
+    ).toHaveLength(1);
+  });
+
   it("allows an atom import from a hook", () => {
     expect(
       lint(

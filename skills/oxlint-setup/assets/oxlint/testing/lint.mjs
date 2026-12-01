@@ -4,7 +4,15 @@ import { dirname, join, resolve } from "node:path";
 
 const PLUGIN = resolve(import.meta.dir, "../plugin.mjs");
 
-const run = (ruleName, code, filename, fix) => {
+const ruleEntry = (options) => {
+  if (options === undefined) return "error";
+
+  if (Array.isArray(options)) return ["error", ...options];
+
+  return ["error", options];
+};
+
+const run = (ruleName, code, filename, fix, options) => {
   const dir = mkdtempSync(join(tmpdir(), "zstack-oxlint-"));
 
   try {
@@ -13,7 +21,7 @@ const run = (ruleName, code, filename, fix) => {
       JSON.stringify({
         categories: { correctness: "off" },
         jsPlugins: [PLUGIN],
-        rules: { [`zstack/${ruleName}`]: "error" },
+        rules: { [`zstack/${ruleName}`]: ruleEntry(options) },
       }),
     );
     const file = join(dir, filename);
@@ -36,8 +44,8 @@ const run = (ruleName, code, filename, fix) => {
   }
 };
 
-export const lint = (ruleName, code, filename = "fixture.ts") =>
-  run(ruleName, code, filename, false).messages;
+export const lint = (ruleName, code, filename = "fixture.ts", options = undefined) =>
+  run(ruleName, code, filename, false, options).messages;
 
-export const lintFix = (ruleName, code, filename = "fixture.ts") =>
-  run(ruleName, code, filename, true).output;
+export const lintFix = (ruleName, code, filename = "fixture.ts", options = undefined) =>
+  run(ruleName, code, filename, true, options).output;

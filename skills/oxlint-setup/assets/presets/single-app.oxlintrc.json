@@ -1,0 +1,137 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "**/routeTree.gen.ts",
+    "drizzle"
+  ],
+  "jsPlugins": ["./tooling/oxlint/plugin.mjs"],
+  "rules": {
+    "zstack/layer-boundaries": [
+      "error",
+      {
+        "aliases": {
+          "@/": "src/",
+          "~/": "src/"
+        },
+        "layers": [
+          {
+            "name": "domain",
+            "files": ["src/domain/**", "src/lib/**"],
+            "allow": ["domain"],
+            "forbidExternal": ["react", "react/**"]
+          },
+          {
+            "name": "atoms",
+            "files": ["src/atoms/**"],
+            "allow": ["atoms", "domain"]
+          },
+          {
+            "name": "hooks",
+            "files": ["src/hooks/**"],
+            "allow": ["hooks", "atoms", "domain"]
+          },
+          {
+            "name": "components",
+            "files": ["src/components/**"],
+            "allow": ["components", "hooks", "domain"]
+          },
+          {
+            "name": "api-routes",
+            "files": ["src/routes/api/**"],
+            "allow": ["api-routes", "domain"]
+          },
+          {
+            "name": "routes",
+            "files": ["src/routes/**"],
+            "allow": ["routes", "components", "hooks", "domain"]
+          }
+        ]
+      }
+    ],
+    "zstack/vendor-boundaries": [
+      "error",
+      {
+        "rules": [
+          {
+            "packages": ["@base-ui/react", "@base-ui/react/**"],
+            "allowIn": ["src/components/ui/**", "src/components/**"],
+            "message": "Import Base UI through src/components/ui."
+          },
+          {
+            "packages": ["drizzle-orm", "drizzle-orm/**"],
+            "allowIn": ["src/db/**", "src/lib/db/**", "**/repository.ts", "**/repository/**"],
+            "message": "Keep Drizzle queries inside the db or repository layer."
+          }
+        ]
+      }
+    ],
+    "zstack/no-comments": "error",
+    "zstack/no-conditional-spread": "error",
+    "zstack/no-atom-import": "error",
+    "zstack/no-barrel-file": "error",
+    "zstack/no-base-ui-outside-ui": "error",
+    "zstack/no-native-primitives": "error",
+    "zstack/padded-if": "error",
+    "eqeqeq": ["error", "smart"],
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "no-inline-comments": "error",
+    "no-lonely-if": "error",
+    "no-nested-ternary": "error",
+    "no-useless-return": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "unicorn/prefer-includes": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    "unicorn/prefer-structured-clone": "error",
+    "unicorn/throw-new-error": "error",
+    "zstack/no-reduce-accumulator-copy": "error",
+    "zstack/no-reflect-apply": "error",
+    "zstack/no-reflect-get": "error",
+    "zstack/no-array-filter-map": "error",
+    "zstack/no-chained-type-assertions": "error",
+    "zstack/no-unknown-type-aliases": "error",
+    "zstack/no-module-mocking": "error",
+    "oxc/no-accumulating-spread": "error",
+    "no-await-in-loop": "off",
+    "no-shadow": "off",
+    "no-underscore-dangle": "off",
+    "no-unmodified-loop-condition": "off",
+    "import/no-unassigned-import": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-fill-with-reference-type": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/prefer-array-find": "off",
+    "unicorn/prefer-set-has": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/components/ui/**"],
+      "rules": {
+        "zstack/no-native-primitives": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "test/**", "e2e/**", "**/testing/**"],
+      "rules": {
+        "zstack/no-chained-type-assertions": "off",
+        "zstack/layer-boundaries": "off",
+        "zstack/vendor-boundaries": "off"
+      }
+    }
+  ]
+}

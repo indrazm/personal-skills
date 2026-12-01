@@ -1,4 +1,4 @@
-const filePath = (context) => String(context.filename ?? "").replaceAll("\\", "/");
+import { normalizePath, onImportSource } from "../shared/imports.mjs";
 
 const noBaseUiOutsideUi = {
   meta: {
@@ -14,19 +14,15 @@ const noBaseUiOutsideUi = {
     schema: [],
   },
   create(context) {
-    return {
-      ImportDeclaration(node) {
-        const source = node.source?.value;
+    const file = normalizePath(context.filename);
 
-        if (typeof source !== "string" || !source.startsWith("@base-ui/react")) return;
+    if (file.includes("/packages/ui/") || file.includes("/src/components/")) return {};
 
-        const file = filePath(context);
+    return onImportSource((node, source) => {
+      if (!source.startsWith("@base-ui/react")) return;
 
-        if (file.includes("/packages/ui/") || file.includes("/src/components/")) return;
-
-        context.report({ node, messageId: "noBaseUiOutsideUi" });
-      },
-    };
+      context.report({ node, messageId: "noBaseUiOutsideUi" });
+    });
   },
 };
 

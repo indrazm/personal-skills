@@ -102,11 +102,11 @@ Records, updates, and supersedes engineering and architectural decisions in `doc
 
 #### `oxlint-setup`
 
-Sets up and maintains the standard Bun + `oxlint` + `oxfmt` configuration and custom 14-rule JS plugin (`zstack/*`) bundled in `assets/oxlint/`, with `scripts/apply-oxlint.sh` for scaffolding into any repository.
+Sets up and maintains the standard Bun + `oxlint` + `oxfmt` configuration and custom 16-rule JS plugin (`zstack/*`) bundled in `assets/oxlint/`—including configurable `layer-boundaries` and `vendor-boundaries` rules plus presets (`product-monorepo`, `library-monorepo`, `single-app`) scaffolded via `scripts/apply-oxlint.sh`.
 
 **Use when:**
 
-- Bootstrapping strict linting and formatting in a TypeScript/Bun repo
+- Bootstrapping strict linting, formatting, and layered architecture enforcement in a TypeScript/Bun repo
 - Migrating from ESLint/Prettier to `oxlint` and `oxfmt`
 - Adding or testing custom JS oxlint rules
 
@@ -235,7 +235,8 @@ Audits Anvia (`@anvia/core`) `createTool` definitions, handlers, `outputSchema` 
     │   ├── assets/
     │   │   ├── .oxfmtrc.json
     │   │   ├── .oxlintrc.json
-    │   │   └── oxlint/
+    │   │   ├── oxlint/
+    │   │   └── presets/
     │   └── scripts/
     │       └── apply-oxlint.sh
     ├── test-audit/

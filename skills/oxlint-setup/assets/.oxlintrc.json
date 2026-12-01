@@ -9,8 +9,7 @@
     "node_modules",
     "dist",
     "**/routeTree.gen.ts",
-    "packages/db/drizzle",
-    "packages/ui/src"
+    "packages/db/drizzle"
   ],
   "jsPlugins": ["./tooling/oxlint/plugin.mjs"],
   "rules": {
@@ -22,7 +21,9 @@
     "zstack/no-native-primitives": "error",
     "zstack/padded-if": "error",
     "eqeqeq": ["error", "smart"],
+    "import/no-cycle": "error",
     "import/no-duplicates": "error",
+    "import/no-self-import": "error",
     "no-inline-comments": "error",
     "no-lonely-if": "error",
     "no-nested-ternary": "error",
@@ -60,9 +61,17 @@
   },
   "overrides": [
     {
+      "files": ["packages/ui/src/**", "src/components/ui/**"],
+      "rules": {
+        "zstack/no-native-primitives": "off"
+      }
+    },
+    {
       "files": ["**/*.test.ts", "**/*.test.tsx", "e2e/**", "**/testing/**"],
       "rules": {
-        "zstack/no-chained-type-assertions": "off"
+        "zstack/no-chained-type-assertions": "off",
+        "zstack/layer-boundaries": "off",
+        "zstack/vendor-boundaries": "off"
       }
     }
   ]
