@@ -1,6 +1,6 @@
 ---
 name: test-audit
-description: Audits, gates, and prunes unit and E2E tests so suites only keep meaningful, critical behavioral proof. Rejects on-screen text/copy assertions, string change-detector tests, duplicate layer coverage, implementation-coupled mocks, and test-only production seams. Use when writing, modifying, reviewing, or cleaning up unit or E2E tests.
+description: Audits, gates, prunes, and stabilizes unit and E2E tests so suites only keep meaningful, deterministic, critical behavioral proof. Rejects on-screen text/copy assertions, string change-detector tests, duplicate layer coverage, implementation-coupled mocks, test-only production seams, and flaky retry/sleep masks; includes flaky-test detection and root-cause fixing via scripts/find-flaky.sh and references/flaky-tests.md. Use when writing, modifying, reviewing, cleaning up, or fixing flaky unit or E2E tests.
 ---
 
 # Test Audit
@@ -72,10 +72,11 @@ Always retain tests guarding critical contracts—slow or static does not mean d
 
 Treat baseline test failures as potential product bugs first: reproduce and fix the owning code rather than deleting a failing test.
 
-## Audit & Pruning Workflow
+## Audit, Pruning & Flaky-Test Workflows
 
 - **Targeted cleanup or PR review:** Read `references/audit-workflow.md` before deleting any existing test; verify full owners, callers, and remaining coverage first, and delete obsolete test-only production seams alongside removed tests.
 - **Whole-subsystem pruning campaign:** Read `references/pruning-campaign.md` to run an evidence-backed, lane-by-lane audit with independent preservation review.
+- **Finding & fixing flaky tests:** Read `references/flaky-tests.md` and use `scripts/find-flaky.sh` to scan for flake smells (`--scan <path>`), reproduce intermittent failures under repeated/parallel/randomized runs (`--runs 20 --parallel 4 -- <cmd>`), fix the root cause (production race or test isolation defect—never retries or sleeps), and prove 100% pass stability afterward. Delete flaky tests that fail the Authoring Gate instead of stabilizing junk.
 
 ## Red Flags
 
@@ -86,6 +87,7 @@ Treat baseline test failures as potential product bugs first: reproduce and fix 
 - Keeping duplicate unit + E2E tests for the exact same low-level validation
 - Deleting a failing test without confirming whether it caught a real product bug
 - Leaving orphaned test-only exports, fixtures, or helpers behind after deleting tests
+- Masking flaky tests with `retries`, inflated timeouts, `sleep`/`waitForTimeout`, or `.skip` instead of fixing the underlying race, shared state, or non-determinism
 
 ## Gotchas
 

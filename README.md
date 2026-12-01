@@ -54,12 +54,13 @@ Performs systematic, bird's-eye root-cause debugging instead of patching downstr
 
 #### `test-audit`
 
-Audits, gates, and prunes unit and E2E tests so suites only keep meaningful, critical behavioral proof—rejecting on-screen text/copy checks, string change-detector tests, duplicate layer coverage, and test-only production seams. Includes `references/audit-workflow.md` and `references/pruning-campaign.md`.
+Audits, gates, prunes, and stabilizes unit and E2E tests so suites only keep meaningful, deterministic behavioral proof—rejecting on-screen text/copy checks, string change-detector tests, duplicate layer coverage, test-only production seams, and flaky retry/sleep masks. Includes `references/audit-workflow.md`, `references/pruning-campaign.md`, `references/flaky-tests.md`, and `scripts/find-flaky.sh` for flake-smell scanning and repeated/parallel stress verification.
 
 **Use when:**
 
 - Writing, changing, or reviewing unit or E2E tests
 - Auditing or pruning low-value, flaky, or change-detector tests from a codebase
+- Hunting, reproducing, and root-cause-fixing flaky unit or E2E tests
 
 #### `formal-verification`
 
@@ -241,9 +242,12 @@ Audits Anvia (`@anvia/core`) `createTool` definitions, handlers, `outputSchema` 
     │       └── apply-oxlint.sh
     ├── test-audit/
     │   ├── SKILL.md
-    │   └── references/
-    │       ├── audit-workflow.md
-    │       └── pruning-campaign.md
+    │   ├── references/
+    │   │   ├── audit-workflow.md
+    │   │   ├── flaky-tests.md
+    │   │   └── pruning-campaign.md
+    │   └── scripts/
+    │       └── find-flaky.sh
     └── zstack-mode/
         ├── SKILL.md
         ├── references/
