@@ -62,15 +62,15 @@ Audits, gates, prunes, and stabilizes unit and E2E tests so suites only keep mea
 - Auditing or pruning low-value, flaky, or change-detector tests from a codebase
 - Hunting, reproducing, and root-cause-fixing flaky unit or E2E tests
 
-#### `formal-verification`
+#### `quint-spec-verification`
 
-Guides selective, cost-aware formal verification using Dafny (with explicit tool boundaries for TLA+/Quint and cheaper testing layers). Enforces a 4-question authoring gate, explicit production integration modes to prevent model–code drift, real-world state-machine proof patterns in `references/dafny-patterns.md`, proof debugging tactics in `references/proof-debugging.md`, and deterministic soundness + verification gating via `scripts/verify-dafny.sh`.
+Enforces formal specification and model-based trace verification using Quint (TLA+) before and after implementing stateful, concurrent, or high-stakes TypeScript/JavaScript logic—requiring verified `.qnt` specs and user-approved invariants before coding, forbidding invariant weakening, and replaying generated `--mbt` ITF traces against the real implementation. Includes verified modeling templates in `references/quint-patterns.md`, a TypeScript ITF decoder and replay harness in `references/itf-trace-replay.md`, counterexample/timeout triage in `references/debugging-counterexamples.md`, and deterministic verification + trace emission via `scripts/verify-quint.sh`.
 
 **Use when:**
 
-- Writing, auditing, or debugging `.dfy` specifications and proofs
-- Formally verifying high-blast-radius invariants, financial/ledger rules, authorization logic, or state machines
-- Connecting a verified formal core or executable oracle to production code
+- Building state machines, distributed workflows, resource allocators, schedulers, queues, or payment/lease lifecycles
+- Formally verifying concurrency/interleaving invariants with Quint (`quint typecheck`, `quint run`, `quint verify`)
+- Generating and replaying ITF execution traces against TypeScript/JavaScript implementations
 
 #### `changes-verification`
 
@@ -212,13 +212,6 @@ Audits Anvia (`@anvia/core`) `createTool` definitions, handlers, `outputSchema` 
     │   │   └── adr-template.md
     │   └── scripts/
     │       └── adr.sh
-    ├── formal-verification/
-    │   ├── SKILL.md
-    │   ├── references/
-    │   │   ├── dafny-patterns.md
-    │   │   └── proof-debugging.md
-    │   └── scripts/
-    │       └── verify-dafny.sh
     ├── micro-animation/
     │   ├── SKILL.md
     │   └── references/
@@ -240,6 +233,14 @@ Audits Anvia (`@anvia/core`) `createTool` definitions, handlers, `outputSchema` 
     │   │   └── presets/
     │   └── scripts/
     │       └── apply-oxlint.sh
+    ├── quint-spec-verification/
+    │   ├── SKILL.md
+    │   ├── references/
+    │   │   ├── debugging-counterexamples.md
+    │   │   ├── itf-trace-replay.md
+    │   │   └── quint-patterns.md
+    │   └── scripts/
+    │       └── verify-quint.sh
     ├── test-audit/
     │   ├── SKILL.md
     │   ├── references/

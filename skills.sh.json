@@ -10,7 +10,7 @@
         "code-review",
         "debugging",
         "test-audit",
-        "formal-verification",
+        "quint-spec-verification",
         "changes-verification",
         "create-pr",
         "engineering-decision",
